@@ -1,0 +1,333 @@
+@import "tailwindcss";
+
+/* The theme of the upGrad School of Technology website: white, near-black and one red. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #050505;
+  --color-ink-soft: #1f1f1f;
+  --color-body: #444444;
+  --color-muted: #6b6b6b;
+  --color-line: #e6e6e6;
+  --color-panel: #f7f7f5;
+  --color-accent: #e6161f;
+  --color-accent-deep: #b81118;
+  --color-pink: #fdece7;
+  /* Dark sections and the code editor. */
+  --color-night: #0b0b0b;
+  --color-night-raised: #141414;
+  --color-night-line: #2a2a2a;
+  --color-night-muted: #9b9b9b;
+  /* Passed and failed checks. */
+  --color-good: #2e5631;
+  --color-bad: #a3151b;
+  --color-bad-soft: #fdf0f1;
+
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+  --animate-award: award 700ms cubic-bezier(0.2, 1.3, 0.4, 1) 100ms both;
+  @keyframes award {
+    from {
+      opacity: 0;
+      scale: 0.4;
+      rotate: -14deg;
+    }
+  }
+}
+
+/* The light that travels around the metal edge of a button. */
+@property --rim-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 30deg;
+}
+@keyframes rim-turn {
+  to {
+    --rim-angle: 390deg;
+  }
+}
+
+@layer base {
+  :root {
+    --nav-h: 60px;
+    /* Keeps the header, content and footer on the same 1200px column. */
+    --side: max(20px, calc((100% - 1200px) / 2));
+  }
+  @media (min-width: 64rem) {
+    :root {
+      --nav-h: 72px;
+      --side: max(32px, calc((100% - 1200px) / 2));
+    }
+  }
+  html {
+    color-scheme: light;
+    scroll-padding-top: calc(var(--nav-h) + 1rem);
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-white);
+    color: var(--color-ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  summary,
+  label:has(input[type="radio"]) {
+    cursor: pointer;
+  }
+  dialog {
+    margin: auto;
+  }
+  ::backdrop {
+    background: rgb(5 5 5 / 0.6);
+  }
+}
+
+/* Headings. The landing page sets the second half of a heading in red. */
+@utility title-hero {
+  font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}
+
+@utility title-page {
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+@utility title-dialog {
+  font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+@utility title-section {
+  font-size: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+@utility title-card {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+/* Buttons. The metal edge turns on large buttons and under the pointer. It rests
+   everywhere else, so that nothing keeps the computer busy while a student codes. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.875rem;
+  padding-inline: 1.25rem;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-rim {
+  background:
+    linear-gradient(var(--fill), var(--fill)) padding-box,
+    conic-gradient(
+        from var(--rim-angle),
+        #3a3a3a 0deg,
+        #9a9a9a 40deg,
+        #f7f7f7 70deg,
+        #bdbdbd 100deg,
+        #5a5a5a 140deg,
+        #dadada 175deg,
+        #ffb59a 205deg,
+        #fff 225deg,
+        #9aa4b8 255deg,
+        #c9d3ea 280deg,
+        #4a4a4a 320deg,
+        #3a3a3a 360deg
+      )
+      border-box;
+  animation: rim-turn 6s linear infinite var(--rim-play, paused);
+  &:hover:not(:disabled) {
+    animation-play-state: running;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility btn-primary {
+  @apply btn-rim;
+  --fill: var(--color-ink);
+  color: var(--color-white);
+  box-shadow:
+    0 1px 2px rgb(5 5 5 / 0.12),
+    0 10px 24px -10px rgb(5 5 5 / 0.45),
+    inset 0 1px rgb(255 255 255 / 0.12);
+  &:hover:not(:disabled) {
+    --fill: var(--color-ink-soft);
+  }
+}
+
+@utility btn-secondary {
+  @apply btn-rim;
+  --fill: var(--color-white);
+  color: var(--color-ink);
+  box-shadow:
+    0 1px 2px rgb(5 5 5 / 0.05),
+    0 10px 24px -14px rgb(20 32 48 / 0.3);
+  &:hover:not(:disabled) {
+    --fill: #f4f4f5;
+  }
+}
+
+@utility btn-accent {
+  background: var(--color-accent);
+  color: var(--color-white);
+  box-shadow: 0 12px 28px -12px rgb(230 22 31 / 0.7);
+  transition: background-color 0.2s;
+  &:hover {
+    background: var(--color-accent-deep);
+  }
+}
+
+@utility btn-plain {
+  padding-inline: 1rem;
+  background: var(--color-white);
+  border: 1px solid #c9c9c9;
+  transition: border-color 0.2s;
+  &:hover {
+    border-color: var(--color-ink);
+  }
+}
+
+@utility btn-large {
+  --rim-play: running;
+  min-height: 3.5rem;
+  padding-inline: 1.75rem;
+  font-size: 1.0625rem;
+}
+
+/* Fine vertical lines behind the top of a page. */
+@utility hero-lines {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(5 5 5 / 0.043) 0 1px,
+      transparent 1px 9px,
+      rgb(255 255 255 / 0.55) 9px 11px,
+      transparent 11px 22px
+    );
+    mask:
+      radial-gradient(60% 55% at 50% 34%, transparent 30%, #000 85%) intersect,
+      linear-gradient(#000 55%, transparent 92%);
+  }
+  @media (max-width: 899px) {
+    &::before {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* A fine dot pattern that fades out towards the edges of its box. */
+@utility dots {
+  background-image: radial-gradient(rgb(5 5 5 / 0.13) 1px, transparent 1.5px);
+  background-size: 10px 10px;
+  mask:
+    linear-gradient(transparent, #000 35% 65%, transparent) intersect,
+    linear-gradient(90deg, transparent, #000 15% 85%, transparent);
+}
+
+@utility panel {
+  background: var(--color-white);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+}
+
+@utility code-inline {
+  padding: 0.1em 0.35em;
+  background: rgb(5 5 5 / 0.06);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+@utility link {
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: color 0.15s;
+  &:hover {
+    color: var(--color-accent);
+  }
+}
+
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--color-white);
+  border: 1px solid #c9c9c9;
+  border-radius: 4px;
+  font-size: 1rem;
+  &:hover {
+    border-color: #8a8a8a;
+  }
+  &:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@utility code-block {
+  overflow-x: auto;
+  padding: 0.75rem 0.875rem;
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}

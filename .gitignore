@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+
+# Copied from node_modules/pyodide before dev and build
+/public/pyodide/
+
+# The answers to the tasks. This repository is public, so students could read them.
+/reference-solutions/
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Secrets and local settings
+.env*
+!.env.example
+*.pem
+*.key
+.vercel/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs, editors and operating systems
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
