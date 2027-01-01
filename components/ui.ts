@@ -9,6 +9,9 @@ export const SECONDARY = `${BUTTON} group border border-border text-text hover:b
 
 export const LINK = "rounded-sm font-semibold text-brand hover:underline";
 
+/** A short fact in a grey pill. */
+export const CHIP = "rounded-full bg-surface-hover px-2.5 py-1 text-[12px] font-semibold text-text-muted";
+
 /** A small line of capitals above a title. */
 export const EYEBROW = "text-[11px] font-bold tracking-[0.14em] uppercase";
 

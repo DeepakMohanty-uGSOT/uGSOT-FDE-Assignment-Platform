@@ -9,7 +9,7 @@ import { completedCount, currentTask, hasStarted, isComplete } from "@/lib/progr
 import type { TaskId } from "@/lib/types";
 import { Modal } from "./Modal";
 import { NameForm } from "./NameForm";
-import { CARD, EYEBROW } from "./ui";
+import { CARD, CHIP, EYEBROW } from "./ui";
 import { useProgress } from "./use-progress";
 
 interface Props {
@@ -135,10 +135,7 @@ export function ModuleHub({ number, topic, text, assignment, tasks, children }: 
             </ol>
             <ul className="flex flex-wrap gap-1.5 px-1.5 pt-2 pb-1">
               {assignment.facts.map((fact) => (
-                <li
-                  key={fact}
-                  className="rounded-full bg-surface-hover px-2.5 py-1 text-[12px] font-semibold text-text-muted"
-                >
+                <li key={fact} className={CHIP}>
                   {fact}
                 </li>
               ))}

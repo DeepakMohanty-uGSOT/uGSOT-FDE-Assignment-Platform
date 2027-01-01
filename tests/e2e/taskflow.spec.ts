@@ -18,6 +18,9 @@ test("the home page lists modules and opens only Python Fundamentals", async ({ 
   await expect(page.getByText("Python Advanced: Coming soon")).toBeVisible();
   await expect(page.getByText("Coming soon")).toHaveCount(5);
   await expect(page.getByText("TaskFlow")).toHaveCount(0);
+  // Beginners read this page first, so it explains the topics in words and shows no code.
+  await expect(page.getByRole("heading", { name: "What you will learn" })).toBeVisible();
+  await expect(page.locator("code")).toHaveCount(0);
   // Every link on the page leads to the one open module.
   const links = page.getByRole("main").getByRole("link");
   expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")))).toEqual([

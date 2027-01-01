@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 interface Props {
   icon: LucideIcon;
   children: React.ReactNode;
-  as?: "h2" | "h3";
+  as?: "h2" | "h3" | "h4";
 }
 
 /** The title of a part inside a card. */

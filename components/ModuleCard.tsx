@@ -1,7 +1,12 @@
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, CodeXml, GraduationCap, Lock } from "lucide-react";
 import Link from "next/link";
 import type { CourseModule } from "@/content/modules";
-import { CARD } from "./ui";
+import { SectionTitle } from "./SectionTitle";
+import { CARD, CHIP } from "./ui";
+
+const ModuleNumber = ({ number }: { number: string }) => (
+  <span className="text-[11px] font-bold tracking-wide text-text-subtle uppercase">Module {number}</span>
+);
 
 /** The open module takes four cells of the home page grid. */
 function OpenModule({ number, title, summary, open }: CourseModule & { open: NonNullable<CourseModule["open"]> }) {
@@ -12,39 +17,45 @@ function OpenModule({ number, title, summary, open }: CourseModule & { open: Non
       <div className="flex items-center gap-3 border-b border-border px-5 py-4">
         <span
           aria-hidden
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-[12px] font-extrabold text-brand"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand"
         >
-          {number}
+          <CodeXml className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
+          <ModuleNumber number={number} />
           <h3 className="text-[14.5px] leading-snug font-bold">{title}</h3>
           <p className="mt-0.5 text-[12.5px] text-text-muted">{summary}</p>
         </div>
-        <span className="shrink-0 self-start rounded-full bg-success-tint px-2.5 py-1 text-[11px] font-medium text-success">
+        <span className="mt-0.5 shrink-0 self-start rounded-full bg-success-tint px-2.5 py-1 text-[11px] font-medium text-success">
           Open now
         </span>
       </div>
 
-      <ul className="grid flex-1 gap-2 p-5 sm:grid-cols-2">
-        {open.topics.map((topic) => (
-          <li key={topic.title} className="flex min-w-0 flex-col justify-center rounded-xl bg-surface-hover px-4 py-3">
-            <span className="text-[13.5px] font-semibold">{topic.title}</span>
-            <code aria-hidden className="mt-0.5 truncate font-mono text-[11.5px] text-text-muted">
-              {topic.code}
-            </code>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pb-5">
-        <dl className="flex gap-5 text-[12.5px]">
-          {open.facts.map(({ label, value }) => (
-            <div key={label} className="flex gap-1.5">
-              <dt className="text-text-subtle">{label}</dt>
-              <dd className="font-bold tabular-nums">{value}</dd>
-            </div>
+      <div className="flex flex-1 flex-col gap-2.5 px-5 py-4">
+        <SectionTitle as="h4" icon={GraduationCap}>
+          What you will learn
+        </SectionTitle>
+        <ul className="grid flex-1 gap-2 sm:grid-cols-2">
+          {open.topics.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="flex items-start gap-3 rounded-xl bg-surface-hover px-4 py-2.5">
+              <Icon aria-hidden className="mt-px h-[18px] w-[18px] shrink-0 text-brand" />
+              <div className="min-w-0">
+                <p className="text-[13.5px] leading-snug font-semibold">{title}</p>
+                <p className="mt-0.5 text-[12.5px] leading-snug text-pretty text-text-muted">{text}</p>
+              </div>
+            </li>
           ))}
-        </dl>
+        </ul>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 pb-4">
+        <ul className="flex flex-wrap gap-1.5">
+          {open.facts.map((fact) => (
+            <li key={fact} className={CHIP}>
+              {fact}
+            </li>
+          ))}
+        </ul>
         {/* The link covers the whole card. */}
         <Link
           href={open.href}
@@ -63,9 +74,7 @@ function LockedModule({ number, title, summary }: CourseModule) {
   return (
     <li className={`${CARD} overflow-hidden p-5`}>
       <p className="flex items-center justify-between gap-2">
-        <span aria-hidden className="text-[11px] font-bold tracking-wide text-text-subtle uppercase">
-          Module {number}
-        </span>
+        <ModuleNumber number={number} />
         <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover px-2 py-0.5 text-[10.5px] font-bold text-text-muted">
           <Lock aria-hidden className="h-3 w-3" />
           <span>

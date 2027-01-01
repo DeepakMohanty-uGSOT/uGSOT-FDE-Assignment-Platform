@@ -142,7 +142,8 @@ which receives the picture and the text together.
 
 The home page cards come from `content/modules.ts`. Numbers and titles follow the
 curriculum on the program's website. A module without `open` is blurred and marked
-"Coming soon". Add `open` when its page is ready.
+"Coming soon". Add `open` when its page is ready. Explain each topic in one plain
+sentence, without code, because beginners read this page first.
 
 ## Look
 
