@@ -58,18 +58,20 @@
 
 @layer base {
   :root {
-    --nav-h: 60px;
-    /* Keeps the header, content and footer on the same 1200px column. */
-    --side: max(20px, calc((100% - 1200px) / 2));
+    --nav-h: 3.75rem;
+    /* The only space left and right of a page. The content fills the rest of the screen. */
+    --side: 1.25rem;
   }
   @media (min-width: 64rem) {
     :root {
-      --nav-h: 72px;
-      --side: max(32px, calc((100% - 1200px) / 2));
+      --nav-h: 4.5rem;
+      --side: 2rem;
     }
   }
   html {
     color-scheme: light;
+    /* Everything grows a little on a large monitor, so that a full page does not look empty. */
+    font-size: clamp(100%, 62.5% + 0.36vw, 125%);
     scroll-padding-top: calc(var(--nav-h) + 1rem);
   }
   body {
@@ -112,6 +114,8 @@
 
 /* Headings. The landing page sets the second half of a heading in red. */
 @utility title-hero {
+  /* Letters have some space on their left. This puts them in line with the cards. */
+  margin-left: -0.05em;
   font-size: clamp(2.5rem, 1.4rem + 3.6vw, 4rem);
   line-height: 1.06;
   letter-spacing: -0.045em;

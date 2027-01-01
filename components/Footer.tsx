@@ -11,7 +11,7 @@ export function Footer() {
   return (
     <footer className="mt-auto border-t border-night-line bg-night px-(--side) text-white">
       <div className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 pt-10 pb-8">
-        <Image src={logo} alt="upGrad School of Technology" sizes="140px" className="h-9 w-auto" />
+        <Image src={logo} alt="upGrad School of Technology" sizes="140px" className="-ml-[3px] h-9 w-auto" />
         <ul className="flex flex-wrap gap-x-8 gap-y-2 text-[0.9375rem]">
           {links.map(({ label, href }) => (
             <li key={label}>

@@ -57,11 +57,11 @@ function Contract({ entry }: { entry: ContractEntry }) {
 /** Static task description. Rendered on the server, so it costs no JavaScript. */
 export function RequirementPanel({ task }: { task: TaskDefinition }) {
   return (
-    <article className="px-5 py-8 text-[0.9375rem] text-ink-soft lg:px-6">
+    <article className="px-(--side) py-8 text-[0.9375rem] text-ink-soft">
       <p className="text-[0.8125rem] font-semibold tracking-[0.08em] text-accent uppercase">
         Task {task.id}, {task.marks} marks
       </p>
-      <h1 className="title-section mt-2 text-ink">{task.title}</h1>
+      <h1 className="title-section mt-2 text-ink xl:text-[1.625rem]">{task.title}</h1>
 
       <section className="mt-6 rounded-sm bg-pink p-5">
         <h2 className="title-card text-ink">What the customer needs</h2>

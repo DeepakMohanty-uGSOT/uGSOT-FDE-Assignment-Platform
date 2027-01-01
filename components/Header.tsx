@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { MODULE_PATH, WORKSPACE_PATH } from "@/lib/paths";
+import { MODULE_PATH } from "@/lib/paths";
 import { canPersist, resetProgress } from "@/lib/progress";
 import logo from "@/public/brand/logo.webp";
 import { NameForm } from "./NameForm";
@@ -18,14 +18,13 @@ export function Header({ trail = [] }: { trail?: { label: string; href: string }
   const [confirming, setConfirming] = useState(false);
   const [opened, setOpened] = useState(0);
   const name = progress?.name ?? "";
-  // The coding page uses the whole width of the screen, and so does its header.
-  const side = usePathname().startsWith(WORKSPACE_PATH) ? "px-5 lg:px-6" : "px-(--side)";
 
   return (
     <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md">
-      <div className={`flex h-(--nav-h) items-center justify-between gap-6 border-b border-ink/8 ${side}`}>
+      <div className="flex h-(--nav-h) items-center justify-between gap-6 border-b border-ink/8 px-(--side)">
         <nav aria-label="Site" className="flex min-w-0 items-center gap-3 text-[0.9375rem] font-medium">
-          <Link href="/" className="flex shrink-0 items-center gap-4 rounded-sm">
+          {/* The logo file has empty space on its left, so it starts a little earlier. */}
+          <Link href="/" className="-ml-1 flex shrink-0 items-center gap-4 rounded-sm">
             <Image
               src={logo}
               alt="upGrad School of Technology"
@@ -82,7 +81,7 @@ export function Header({ trail = [] }: { trail?: { label: string; href: string }
         )}
       </div>
       {progress && !canPersist() && (
-        <p role="status" className={`border-b border-line bg-bad-soft py-2 text-sm ${side}`}>
+        <p role="status" className="border-b border-line bg-bad-soft px-(--side) py-2 text-sm">
           This browser is not letting the page save anything. Your work will be lost when you close this tab.
         </p>
       )}

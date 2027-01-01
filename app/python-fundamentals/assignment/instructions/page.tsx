@@ -32,12 +32,14 @@ export default function InstructionsPage() {
   return (
     <>
       <main>
-        <section className="hero-lines px-(--side) pt-12 pb-8 lg:pt-14">
-          <Label>{assignment.title}</Label>
-          <h1 className="title-hero mt-5">
-            How it <span className="text-accent">works</span>
-          </h1>
-          <p className="mt-4 text-lg text-[#3f3f46] lg:text-xl">Every task follows the same five steps.</p>
+        <section className="hero-lines grid items-end gap-x-16 gap-y-4 px-(--side) pt-12 pb-8 lg:grid-cols-[7fr_5fr] lg:pt-14">
+          <div>
+            <Label>{assignment.title}</Label>
+            <h1 className="title-hero mt-5">
+              How it <span className="text-accent">works</span>
+            </h1>
+          </div>
+          <p className="text-lg text-[#3f3f46] lg:pb-2 lg:text-xl">Every task follows the same five steps.</p>
         </section>
 
         <div className="grid gap-x-16 gap-y-12 px-(--side) pt-4 lg:grid-cols-[7fr_5fr]">

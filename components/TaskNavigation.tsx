@@ -15,7 +15,7 @@ export function TaskNavigation({
   progress: Progress | null;
 }) {
   return (
-    <nav aria-label="Tasks" className="relative overflow-x-auto bg-night px-3 py-1.5 lg:px-4">
+    <nav aria-label="Tasks" className="relative overflow-x-auto bg-night px-(--side) py-1.5">
       <ol className="flex gap-1">
         {items.map(({ id, shortTitle }) => {
           const done = progress !== null && isComplete(progress, id);

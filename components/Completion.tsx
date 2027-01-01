@@ -54,12 +54,14 @@ function Result({ progress }: { progress: Progress }) {
 
   return (
     <>
-      <section className="hero-lines px-(--side) pt-12 pb-9 lg:pt-14">
-        <Label>{assignment.title} complete</Label>
-        <h1 className="title-hero mt-5">
-          Well done, <span className="text-accent">{progress.name}</span>
-        </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#3f3f46]">
+      <section className="hero-lines grid items-end gap-x-14 gap-y-4 px-(--side) pt-12 pb-9 lg:grid-cols-[7fr_5fr] lg:pt-14">
+        <div>
+          <Label>{assignment.title} complete</Label>
+          <h1 className="title-hero mt-5">
+            Well done, <span className="text-accent">{progress.name}</span>
+          </h1>
+        </div>
+        <p className="max-w-2xl text-lg leading-relaxed text-[#3f3f46] lg:pb-1.5">
           You completed {assignment.title} on {date} with a final score of {score} / {TOTAL_MARKS}, and earned the
           special badge.
         </p>
