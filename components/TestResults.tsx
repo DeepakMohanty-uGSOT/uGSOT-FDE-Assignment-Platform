@@ -1,10 +1,11 @@
+import { ArrowRight, CircleCheck, CircleX, LoaderCircle, Trophy } from "lucide-react";
 import Link from "next/link";
 import type { Evaluation } from "@/lib/evaluation";
 import { STEP_TIMEOUT_MS } from "@/lib/python-runtime";
-import type { Celebration } from "./AchievementDialog";
-import { Arrow } from "./Arrow";
-import { Badge } from "./Badge";
 import type { PythonError, RunKind, RunResult, TestCase, TestOutcome } from "@/lib/types";
+import type { Celebration } from "./AchievementDialog";
+import { Badge } from "./Badge";
+import { CARD, CODE_OUTPUT, PRIMARY, SECONDARY } from "./ui";
 
 export type Outcome =
   | { kind: "idle" }
@@ -13,204 +14,205 @@ export type Outcome =
   | { kind: "done"; run: RunKind; result: RunResult; evaluation: Evaluation; tests: TestCase[] };
 
 const Mono = ({ children }: { children: React.ReactNode }) => (
-  <span className="font-mono text-[0.8125rem] break-words whitespace-pre-wrap">{children}</span>
+  <span className="font-mono text-[12px] wrap-anywhere whitespace-pre-wrap">{children}</span>
 );
 
-function ErrorText({ error }: { error: PythonError }) {
-  return (
-    <p>
-      <Mono>
-        {error.type}: {error.message}
-      </Mono>
-      {error.line !== undefined && (
-        <span className="text-muted">
-          {" "}
-          (line {error.line} of {error.file})
-        </span>
-      )}
+const ErrorText = ({ error }: { error: PythonError }) => (
+  <p>
+    <Mono>
+      {error.type}: {error.message}
+    </Mono>
+    {error.line !== undefined && (
+      <span className="text-text-muted">
+        {" "}
+        (line {error.line} of {error.file})
+      </span>
+    )}
+  </p>
+);
+
+/** Something stopped the run, so there are no checks to list. */
+const Problem = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div className="rounded-xl bg-danger-tint px-3 py-2.5 text-[13px]">
+    <p role="status" className="font-bold text-danger">
+      {title}
     </p>
-  );
-}
+    <div className="mt-1 space-y-1">{children}</div>
+  </div>
+);
 
-function Output({ title, text }: { title: string; text: string }) {
-  return (
-    <details className="mt-3">
-      <summary className="text-sm text-muted">{title}</summary>
-      <pre className="code-block mt-1.5 max-h-60 whitespace-pre-wrap">{text}</pre>
-    </details>
-  );
-}
+const Output = ({ title, text }: { title: string; text: string }) => (
+  <div>
+    <p className="mb-1 px-1 text-[12px] font-semibold text-text-subtle">{title}</p>
+    <pre className={`${CODE_OUTPUT} max-h-60 whitespace-pre-wrap`}>{text}</pre>
+  </div>
+);
 
-function Failure({ name, outcome }: { name: string; outcome: TestOutcome }) {
+function Check({ name, outcome }: { name: string; outcome: TestOutcome }) {
+  const { passed, message, error, expected, actual, output } = outcome;
+  const values = [
+    ["Expected", expected],
+    ["Got", actual],
+  ].filter(([, value]) => value !== undefined);
   return (
-    <li className="rounded-sm border-l-3 border-accent bg-bad-soft px-5 py-4">
-      <p className="font-semibold">{name}</p>
-      {outcome.message && <p>{outcome.message}</p>}
-      {outcome.error && <ErrorText error={outcome.error} />}
-      {(outcome.expected ?? outcome.actual) !== undefined && (
-        <dl className="mt-1 space-y-1">
-          {outcome.expected !== undefined && (
-            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-              <dt className="text-muted">Expected</dt>
-              <dd>
-                <Mono>{outcome.expected}</Mono>
-              </dd>
-            </div>
-          )}
-          {outcome.actual !== undefined && (
-            <div className="grid grid-cols-[4.5rem_1fr] gap-2">
-              <dt className="text-muted">Got</dt>
-              <dd>
-                <Mono>{outcome.actual}</Mono>
-              </dd>
-            </div>
-          )}
-        </dl>
+    <li className="flex items-start gap-2 rounded-lg px-2 py-1.5 text-[13px]">
+      {passed ? (
+        <CircleCheck aria-label="Passed" className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+      ) : (
+        <CircleX aria-label="Failed" className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
       )}
-      {outcome.output && <Output title="Printed during this check" text={outcome.output} />}
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p className="font-semibold">{name}</p>
+        {!passed && (
+          <>
+            {message && <p className="text-text-muted">{message}</p>}
+            {error && <ErrorText error={error} />}
+            {values.length > 0 && (
+              <dl>
+                {values.map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-2">
+                    <dt className="text-text-subtle">{label}</dt>
+                    <dd>
+                      <Mono>{value}</Mono>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {output && (
+              <div className="pt-1">
+                <Output title="Printed during this check" text={output} />
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </li>
   );
 }
 
-function summary(outcome: Outcome): { text: string; tone: string } {
-  switch (outcome.kind) {
-    case "idle":
-      return { text: "No results yet", tone: "text-ink" };
-    case "running":
-      return { text: outcome.run === "run" ? "Running the example checks…" : "Running every check…", tone: "text-ink" };
-    case "stopped":
-      return { text: outcome.title, tone: "text-bad" };
-    case "done": {
-      const { run, result, evaluation } = outcome;
-      if (result.loadError) return { text: "Your code could not start", tone: "text-bad" };
-      const count = `${evaluation.passed} of ${evaluation.total}`;
-      if (run === "run") {
-        return evaluation.complete
-          ? { text: `All ${evaluation.total} example checks passed`, tone: "text-good" }
-          : { text: `${count} example checks passed`, tone: "text-bad" };
-      }
-      return evaluation.complete
-        ? { text: `Passed. Score ${evaluation.score} / ${evaluation.marks}`, tone: "text-good" }
-        : {
-            text: `Not passed yet: ${count} checks. Score ${evaluation.score} / ${evaluation.marks}`,
-            tone: "text-bad",
-          };
-    }
+function summary(run: RunKind, { passed, total, score, marks, complete }: Evaluation): string {
+  if (run === "run") {
+    return complete ? `All ${total} example checks passed` : `${passed} of ${total} example checks passed`;
   }
+  return complete
+    ? `Passed. Score ${score} / ${marks}`
+    : `Not passed yet: ${passed} of ${total} checks. Score ${score} / ${marks}`;
 }
 
 function Details({ outcome }: { outcome: Extract<Outcome, { kind: "done" }> }) {
   const { run, result, evaluation, tests } = outcome;
-  if (result.loadError) {
-    return (
-      <>
-        <p className="mt-1">Fix this first. No checks were run.</p>
-        <div className="mt-3 rounded-sm border-l-3 border-accent bg-bad-soft px-5 py-4">
-          <ErrorText error={result.loadError} />
-        </div>
-        {result.output && <Output title="Printed output" text={result.output} />}
-      </>
-    );
-  }
   const names = new Map(tests.map((test) => [test.id, test.name]));
   const failed = result.tests.filter((test) => !test.passed);
-  const passed = result.tests.filter((test) => test.passed);
   const examples = new Set(tests.filter((test) => test.visible).map((test) => test.id));
   const onlyExamplesPass = run === "submit" && failed.length > 0 && !failed.some((test) => examples.has(test.id));
+  const note =
+    run === "run" && evaluation.complete
+      ? "Submit your solution to record your score and complete the task."
+      : onlyExamplesPass
+        ? "Your code works for the example values but not for others. Look for a value that is typed into your code and should come from a parameter."
+        : undefined;
   return (
     <>
-      {run === "run" && evaluation.complete && (
-        <p className="mt-1">Submit your solution to record your score and complete the task.</p>
-      )}
-      {onlyExamplesPass && (
-        <p className="mt-1">
-          Your code works for the example values but not for others. Look for a value that is typed into your code and
-          should come from a parameter.
-        </p>
-      )}
+      {note && <p className="px-1 text-[13px] text-text-muted">{note}</p>}
       {run === "submit" && evaluation.groups.length > 1 && (
-        <p className="mt-1 text-muted">
+        <p className="px-1 text-[13px] text-text-muted">
           {evaluation.groups.map((group) => `${group.title}: ${group.score} / ${group.marks}`).join(". ")}.
         </p>
       )}
-      {failed.length > 0 && (
-        <ul className="mt-3 space-y-3">
-          {failed.map((test) => (
-            <Failure key={test.id} name={names.get(test.id) ?? test.id} outcome={test} />
-          ))}
-        </ul>
-      )}
-      {result.output && (
-        <div className="mt-4">
-          <p className="text-muted">Printed output</p>
-          <pre className="code-block mt-1.5 max-h-60 whitespace-pre-wrap">{result.output}</pre>
-        </div>
-      )}
-      {passed.length > 0 && (
-        <details className="mt-4" open={failed.length === 0 && run === "run"}>
-          <summary className="text-muted">
-            {passed.length} passed {passed.length === 1 ? "check" : "checks"}
-          </summary>
-          <ul className="mt-2 space-y-1">
-            {passed.map((test) => (
-              <li key={test.id} className="flex gap-2">
-                <span aria-hidden className="font-bold text-good">
-                  ✓
-                </span>
-                {names.get(test.id)}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
+      <ul className="space-y-1">
+        {/* What needs work comes first. */}
+        {[...failed, ...result.tests.filter((test) => test.passed)].map((test) => (
+          <Check key={test.id} name={names.get(test.id) ?? test.id} outcome={test} />
+        ))}
+      </ul>
     </>
   );
 }
 
-export function TestResults({
-  outcome,
-  success,
-  onShare,
-}: {
+interface Props {
+  ref: React.Ref<HTMLElement>;
   outcome: Outcome;
   success: Celebration | null;
   onShare: () => void;
-}) {
-  const { text, tone } = summary(outcome);
+}
+
+export function TestResults({ ref, outcome, success, onShare }: Props) {
+  if (outcome.kind === "idle") {
+    return (
+      <section
+        ref={ref}
+        aria-label="Results"
+        className="shrink-0 rounded-xl border border-dashed border-border px-3 py-3 text-[12.5px] text-text-subtle"
+      >
+        Run Code checks every rule with example values. Submit Solution adds a few other values and records your score.
+      </section>
+    );
+  }
+
+  const error = outcome.kind === "done" ? outcome.result.loadError : undefined;
   return (
-    <section aria-label="Results" className="px-5 py-5 text-[0.9375rem] lg:px-6">
-      <div className="flex items-start gap-5">
-        {success && <Badge id={success.achievement.id} size={88} />}
-        <div>
-          <div role="status">
-            <h2 className={`title-card ${tone}`}>{text}</h2>
-            {success && <p className="mt-0.5">You earned the {success.achievement.badge} badge.</p>}
-          </div>
-          {success && (
-            <div className="mt-3 flex flex-wrap gap-3">
-              {success.next && (
-                <Link href={success.next.href} className="group btn btn-primary">
-                  {success.next.label}
-                  <Arrow />
-                </Link>
-              )}
-              <button type="button" className="btn btn-secondary" onClick={onShare}>
-                View and share badge
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-      {outcome.kind === "idle" && (
-        <p className="mt-1 text-muted">
-          Run Code checks every rule with example values. Submit Solution adds a few other values and records your score.
+    <section
+      ref={ref}
+      aria-label="Results"
+      className={`${CARD} premium-scroll shrink-0 space-y-2 p-3 lg:max-h-[45%] lg:overflow-y-auto`}
+    >
+      {outcome.kind === "running" && (
+        <p role="status" className="flex items-center gap-2 px-1 text-[13px] text-text-muted">
+          <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
+          {outcome.run === "run" ? "Running the example checks…" : "Running every check…"} Each check may take up to{" "}
+          {STEP_TIMEOUT_MS / 1000} seconds.
         </p>
       )}
-      {outcome.kind === "running" && (
-        <p className="mt-1 text-muted">Each check may take up to {STEP_TIMEOUT_MS / 1000} seconds.</p>
+      {outcome.kind === "stopped" && (
+        <Problem title={outcome.title}>
+          <p>{outcome.detail}</p>
+        </Problem>
       )}
-      {outcome.kind === "stopped" && <p className="mt-1">{outcome.detail}</p>}
-      {outcome.kind === "done" && <Details outcome={outcome} />}
+      {error && (
+        <Problem title="Your code could not start">
+          <p>Fix this first. No checks were run.</p>
+          <ErrorText error={error} />
+        </Problem>
+      )}
+      {outcome.kind === "done" && !error && (
+        <>
+          {success ? (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-success-tint p-3">
+              <Badge id={success.achievement.id} size={64} />
+              <div role="status" className="min-w-0 flex-1 basis-56">
+                <p className="text-[14.5px] font-bold text-success">{summary(outcome.run, outcome.evaluation)}</p>
+                <p className="text-[13px]">You earned the {success.achievement.badge} badge.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={SECONDARY} onClick={onShare}>
+                  View and share badge
+                </button>
+                {success.next && (
+                  <Link href={success.next.href} className={PRIMARY}>
+                    {success.next.label}
+                    <ArrowRight aria-hidden className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p
+              role="status"
+              className={`flex items-center gap-2 px-1 text-[13.5px] font-bold ${outcome.evaluation.complete ? "text-success" : ""}`}
+            >
+              {outcome.evaluation.complete && (
+                <Trophy aria-hidden className="h-5 w-5 motion-safe:animate-[badge-pop_0.6s_ease-out_both]" />
+              )}
+              {summary(outcome.run, outcome.evaluation)}
+            </p>
+          )}
+          <Details outcome={outcome} />
+        </>
+      )}
+      {outcome.kind === "done" && outcome.result.output && (
+        <Output title="Printed output" text={outcome.result.output} />
+      )}
     </section>
   );
 }

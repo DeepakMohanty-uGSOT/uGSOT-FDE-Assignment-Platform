@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, Download, ExternalLink, Linkedin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { imageFileName, type Achievement } from "@/content/achievements";
 import { download } from "@/lib/download";
@@ -22,6 +23,10 @@ const PictureIcon = () => (
     <path d="M1.500 13 7 9l3 2.500 4-4.500 5 5.500" strokeLinejoin="round" />
   </svg>
 );
+
+const SHARE = "inline-flex h-11 items-center justify-center gap-2 rounded-xl text-[14px] font-semibold transition";
+const OTHER = `${SHARE} border border-border bg-surface text-text hover:bg-surface-hover`;
+const SMALL = "inline-flex items-center gap-1.5 rounded-sm font-semibold text-brand hover:underline";
 
 /** Must only be rendered in the browser: links need the site's own address. */
 export function ShareButtons({ achievement, details }: { achievement: Achievement; details: ShareDetails }) {
@@ -68,49 +73,60 @@ export function ShareButtons({ achievement, details }: { achievement: Achievemen
   const external = { target: "_blank", rel: "noopener noreferrer" };
 
   return (
-    <div>
-      <div className="flex flex-wrap gap-2">
-        <a href={linkedInUrl(text)} {...external} className="btn btn-accent" onClick={preparePost}>
+    <div className="space-y-3">
+      <div className="grid grid-cols-3 gap-2">
+        <a
+          href={linkedInUrl(text)}
+          {...external}
+          className={`${SHARE} col-span-3 bg-[#0a66c2] text-white hover:brightness-110`}
+          onClick={preparePost}
+        >
+          <Linkedin aria-hidden className="h-4 w-4" />
           Post on LinkedIn
         </a>
-        <a href="https://www.instagram.com/" {...external} className="btn btn-plain" onClick={preparePost}>
+        <a href="https://www.instagram.com/" {...external} className={OTHER} onClick={preparePost}>
           Instagram
         </a>
-        <a href={whatsAppUrl(text)} {...external} className="btn btn-plain">
+        <a href={whatsAppUrl(text)} {...external} className={OTHER}>
           WhatsApp
         </a>
-        <a href={xUrl(text)} {...external} className="btn btn-plain">
+        <a href={xUrl(text)} {...external} className={OTHER}>
           X
         </a>
       </div>
       {shareable ? (
-        <p className="mt-4 text-sm">Choose LinkedIn in the list that opens, then press Post.</p>
+        <p className="text-[12.5px] leading-normal text-text-muted">
+          Choose LinkedIn in the list that opens, then press Post.
+        </p>
       ) : (
-        <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm marker:font-semibold marker:text-accent-deep">
+        <ol className="list-decimal space-y-1 pl-4 text-[12.5px] leading-normal text-text-muted marker:font-bold marker:text-brand">
           <li>LinkedIn opens with your text, and your picture is saved in Downloads.</li>
           <li>
             Press the picture icon <PictureIcon /> below your text and choose{" "}
-            <strong className="whitespace-nowrap">{fileName}</strong>.
+            <strong className="whitespace-nowrap text-text">{fileName}</strong>.
           </li>
           <li>Press Next if you see it, then Post.</li>
         </ol>
       )}
-      <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        <a href={picture} download={fileName} className="link">
+      <p className="flex flex-wrap gap-x-4 gap-y-2 text-[12.5px]">
+        <a href={picture} download={fileName} className={SMALL}>
+          <Download aria-hidden className="h-3.5 w-3.5" />
           Download picture
         </a>
         <button
           type="button"
-          className="link"
+          className={SMALL}
           onClick={async () => setMessage((await copyText(text)) ? "Text copied." : "Your browser blocked copying.")}
         >
+          <Copy aria-hidden className="h-3.5 w-3.5" />
           Copy text
         </button>
-        <a href={page} {...external} className="link">
+        <a href={page} {...external} className={SMALL}>
+          <ExternalLink aria-hidden className="h-3.5 w-3.5" />
           See your page
         </a>
       </p>
-      <p role="status" className="mt-3 min-h-5 text-sm text-body">
+      <p role="status" className="min-h-[18px] text-[12px] leading-normal text-text-subtle">
         {message ||
           (!online && "Your site is not online yet, so the post has no link to this page. The picture still works.")}
       </p>

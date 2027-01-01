@@ -1,6 +1,7 @@
 "use client";
 
 import { NameForm } from "./NameForm";
+import { CARD } from "./ui";
 import { useProgress } from "./use-progress";
 
 /** Asks for a name in place when someone opens an assignment page directly. */
@@ -8,13 +9,11 @@ export function RequireName({ children }: { children: React.ReactNode }) {
   const progress = useProgress();
   if (progress && !progress.name) {
     return (
-      <main className="hero-lines flex-1 px-5 py-16">
-        <div className="panel mx-auto max-w-md p-8 shadow-[0_18px_40px_-30px_rgb(5_5_5/0.45)]">
-          <h1 className="title-section mb-5">
-            Before <span className="text-accent">you start</span>
-          </h1>
+      <main className="flex-1 px-4 pt-[8vh] pb-10">
+        <section className={`${CARD} mx-auto max-w-md overflow-hidden shadow-card motion-safe:animate-fade-rise`}>
+          <h1 className="border-b border-border px-5 py-4 text-base font-semibold">Before you start</h1>
           <NameForm action="Continue" />
-        </div>
+        </section>
       </main>
     );
   }

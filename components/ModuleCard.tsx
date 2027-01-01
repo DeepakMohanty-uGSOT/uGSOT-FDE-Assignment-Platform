@@ -1,51 +1,59 @@
+import { ArrowRight, Lock } from "lucide-react";
 import Link from "next/link";
 import type { CourseModule } from "@/content/modules";
-import { Arrow } from "./Arrow";
+import { CARD } from "./ui";
 
 /** The open module takes four cells of the home page grid. */
 function OpenModule({ number, title, summary, open }: CourseModule & { open: NonNullable<CourseModule["open"]> }) {
   return (
-    <li className="group relative grid gap-8 rounded-sm bg-white p-6 text-ink sm:col-span-2 sm:p-8 md:grid-cols-[17fr_20fr] lg:row-span-2">
-      <div className="flex flex-col items-start">
-        <p aria-hidden className="text-5xl leading-none font-semibold tracking-[-0.04em] text-[#dcdcdc]">
-          {number}
-        </p>
-        <p className="mt-4 text-[0.8125rem] font-semibold tracking-[0.08em] text-accent uppercase">Open now</p>
-        <h3 className="mt-1.5 text-[1.75rem] leading-[1.15] tracking-[-0.03em]">{title}</h3>
-        <p className="mt-3 text-body">{summary}</p>
-        {/* The link covers the whole card. */}
-        <Link
-          href={open.href}
-          aria-label={`Open ${title}`}
-          className="btn btn-primary btn-large mt-6 after:absolute after:inset-0"
+    <li
+      className={`${CARD} group relative flex flex-col transition hover:border-border-strong hover:shadow-md sm:col-span-2 lg:row-span-2`}
+    >
+      <div className="flex items-center gap-3 border-b border-border px-5 py-4">
+        <span
+          aria-hidden
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-[12px] font-extrabold text-brand"
         >
-          Open module
-          <Arrow />
-        </Link>
-        <dl className="mt-auto grid w-full grid-cols-3 border-t border-line pt-4 max-md:mt-8 md:translate-y-1">
+          {number}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[14.5px] leading-snug font-bold">{title}</h3>
+          <p className="mt-0.5 text-[12.5px] text-text-muted">{summary}</p>
+        </div>
+        <span className="shrink-0 self-start rounded-full bg-success-tint px-2.5 py-1 text-[11px] font-medium text-success">
+          Open now
+        </span>
+      </div>
+
+      <ul className="grid flex-1 gap-2 p-5 sm:grid-cols-2">
+        {open.topics.map((topic) => (
+          <li key={topic.title} className="flex min-w-0 flex-col justify-center rounded-xl bg-surface-hover px-4 py-3">
+            <span className="text-[13.5px] font-semibold">{topic.title}</span>
+            <code aria-hidden className="mt-0.5 truncate font-mono text-[11.5px] text-text-muted">
+              {topic.code}
+            </code>
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 pb-5">
+        <dl className="flex gap-5 text-[12.5px]">
           {open.facts.map(({ label, value }) => (
-            <div key={label} className="border-line not-first:border-l not-first:pl-4">
-              <dt className="text-[0.8125rem] text-muted">{label}</dt>
-              <dd className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em]">{value}</dd>
+            <div key={label} className="flex gap-1.5">
+              <dt className="text-text-subtle">{label}</dt>
+              <dd className="font-bold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
-      </div>
-      <div className="relative isolate flex overflow-hidden rounded-sm bg-pink p-3 sm:p-4">
-        <div aria-hidden className="dots absolute inset-0 -z-10 opacity-70" />
-        <ul className="flex w-full flex-col justify-between gap-1.5">
-          {open.topics.map((topic) => (
-            <li
-              key={topic.title}
-              className="flex flex-1 flex-col justify-center rounded-sm bg-white px-4 py-2.5 shadow-[0_0_0_1px_rgb(5_5_5/0.06),0_6px_16px_-12px_rgb(20_32_48/0.35)]"
-            >
-              <span className="text-[0.9375rem] leading-snug font-medium">{topic.title}</span>
-              <code aria-hidden className="mt-0.5 truncate font-mono text-xs text-muted">
-                {topic.code}
-              </code>
-            </li>
-          ))}
-        </ul>
+        {/* The link covers the whole card. */}
+        <Link
+          href={open.href}
+          aria-label={`Open module: ${title}`}
+          className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-brand after:absolute after:inset-0 after:rounded-2xl"
+        >
+          Open module
+          <ArrowRight aria-hidden className="h-4 w-4 transition group-hover:translate-x-0.5" />
+        </Link>
       </div>
     </li>
   );
@@ -53,30 +61,22 @@ function OpenModule({ number, title, summary, open }: CourseModule & { open: Non
 
 function LockedModule({ number, title, summary }: CourseModule) {
   return (
-    <li className="overflow-hidden rounded-sm border border-night-line bg-night-raised p-6">
-      <p className="flex items-center justify-between text-sm font-medium">
-        <span aria-hidden className="text-white/60">
-          {number}
+    <li className={`${CARD} overflow-hidden p-5`}>
+      <p className="flex items-center justify-between gap-2">
+        <span aria-hidden className="text-[11px] font-bold tracking-wide text-text-subtle uppercase">
+          Module {number}
         </span>
-        <span className="flex items-center gap-1.5 text-white/80">
-          <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-            <path
-              d="M3.5 7.5h9v6h-9zM5.5 7.5V5a2.5 2.5 0 015 0v2.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-          </svg>
+        <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover px-2 py-0.5 text-[10.5px] font-bold text-text-muted">
+          <Lock aria-hidden className="h-3 w-3" />
           <span>
             <span className="sr-only">{title}: </span>Coming soon
           </span>
         </span>
       </p>
       {/* Blurred for everyone, so the name is also given in the label above. */}
-      <div aria-hidden className="mt-6 opacity-80 blur-[3.5px] select-none">
-        <h3 className="title-card">{title}</h3>
-        <p className="mt-2 text-white/70">{summary}</p>
+      <div aria-hidden className="mt-3 blur-[3.5px] select-none">
+        <h3 className="text-[15px] leading-snug font-extrabold">{title}</h3>
+        <p className="mt-1 text-[12.5px] text-text-muted">{summary}</p>
       </div>
     </li>
   );

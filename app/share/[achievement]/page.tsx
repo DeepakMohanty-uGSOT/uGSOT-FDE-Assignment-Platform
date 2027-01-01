@@ -1,11 +1,13 @@
+import { ArrowRight, Award } from "lucide-react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Arrow } from "@/components/Arrow";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
-import { Label } from "@/components/Label";
+import { Intro } from "@/components/Intro";
+import { CARD, PRIMARY } from "@/components/ui";
+import { assignment } from "@/content/assignment";
 import { findAchievement, pictureKind } from "@/content/achievements";
 import { MODULE_PATH } from "@/lib/paths";
 import { formatDay, IMAGE_SIZE, imagePath, readShareDetails, sharePath } from "@/lib/share";
@@ -55,37 +57,37 @@ export default async function SharePage(props: Props) {
   return (
     <>
       <Header />
-      <main>
-        <section className="hero-lines px-(--side) pt-12 pb-8 lg:pt-14">
-          <Label>{achievement.title}</Label>
-          <h1 className="title-hero mt-5 max-w-4xl">
-            {details.name} earned the <span className="text-accent">{achievement.badge}</span> badge
-          </h1>
-        </section>
+      <main className="space-y-4 px-4 pb-6">
+        <Intro dark eyebrow={achievement.title} title={`${details.name} earned the ${achievement.badge} badge`}>
+          {details.day ? `Earned on ${formatDay(details.day)}` : "Earned"} in {assignment.topic} at upGrad School of
+          Technology.
+        </Intro>
 
-        <section className="grid gap-x-14 gap-y-8 px-(--side) pb-20 lg:grid-cols-[2fr_1fr]">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] 2xl:grid-cols-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- already the exact size */}
           <img
             src={imagePath(achievement.id, details)}
             {...IMAGE_SIZE}
             alt={`${kind === "badge" ? "Badge" : "Certificate"} of ${details.name}`}
-            className="h-auto w-full self-start shadow-[0_0_0_1px_rgb(5_5_5/0.08),0_24px_48px_-28px_rgb(5_5_5/0.5)]"
+            className="h-auto w-full self-start rounded-2xl border border-border bg-surface-sunken shadow-card"
           />
-          <div>
-            <h2 className="title-section">
-              What it <span className="text-accent">stands for</span>
-            </h2>
-            <p className="mt-3 text-lg text-body">{achievement.detail}</p>
-            {details.day && <p className="mt-3 text-body">Earned on {formatDay(details.day)}.</p>}
-            <Link href={MODULE_PATH} className="group btn btn-primary btn-large mt-7">
+          <section
+            className={`${CARD} flex flex-col items-center justify-center px-6 py-8 text-center shadow-card`}
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-tint text-brand">
+              <Award aria-hidden className="h-7 w-7" />
+            </span>
+            <h2 className="mt-4 text-[20px] font-extrabold">What it stands for</h2>
+            <p className="mt-2 max-w-[46ch] text-[13.5px] leading-relaxed text-text-muted">{achievement.detail}</p>
+            <Link href={MODULE_PATH} className={`${PRIMARY} mt-5`}>
               Try this assignment
-              <Arrow />
+              <ArrowRight aria-hidden className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </Link>
-            <p className="mt-6 text-sm text-muted">
+            <p className="mt-5 max-w-[46ch] text-[12px] leading-relaxed text-text-subtle">
               Free practice in your browser. The name and date come from the link, so this {kind} is not verified.
             </p>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
       <Footer />
     </>

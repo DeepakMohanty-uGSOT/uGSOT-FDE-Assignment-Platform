@@ -144,20 +144,47 @@ The home page cards come from `content/modules.ts`. Numbers and titles follow th
 curriculum on the program's website. A module without `open` is blurred and marked
 "Coming soon". Add `open` when its page is ready.
 
-## Brand
+## Look
 
-The look follows the website of the AI Forward Deployed Engineer Program: white,
-near-black and red, with the fonts Sora and Inter.
+The site looks like a part of the campus, https://campus.ugsot.com. It uses the
+same colours, text sizes, spacing, icons (`lucide-react`) and light and dark
+themes. No web font is loaded: like the campus, it shows the font of the
+student's own system.
 
 | What | Where |
 | --- | --- |
-| Colours, headings, buttons, background lines | `app/globals.css` |
-| Logo on the site | `public/brand/`, unchanged from the website |
+| Colours, corner sizes and shadows, light and dark | `app/globals.css` |
+| Buttons, cards, links and code boxes that several pages share | `components/ui.ts` |
+| Choice between light and dark | `lib/theme.ts`, `components/ThemeSwitch.tsx` |
+| Syntax colours of the code editor | `components/PythonEditor.tsx` |
+| Logo on the site | `public/brand/`, one file for light and one for dark backgrounds |
 | Logo in the pictures | `assets/share/logo.png`, the same logo at 250 × 80 pixels |
 | Browser tab and phone icons | `app/icon.png`, `app/apple-icon.png` |
 | Colours of the pictures | `app/share/[achievement]/image/pictures.tsx` |
-| Syntax colours of the code editor | `components/PythonEditor.tsx` |
 | Disclaimer | `components/Footer.tsx` and `pictures.tsx` |
+
+Until a student chooses a theme, the site follows the setting of their computer.
+
+## Merge it into the campus
+
+The pages have no menu of their own, and they fill whatever width they are given.
+Put the campus menu beside them.
+
+- **Do not copy `app/globals.css`.** Its names are the campus's own names
+  (`bg-surface`, `text-text-muted`, `bg-brand-tint`, `animate-fade-rise` and so
+  on), so the components pick up the campus values by themselves. Tailwind
+  creates the few classes that the campus does not use yet.
+- **Leave out the page frame**: `components/Header.tsx` (logo, theme switch and
+  name), `components/Footer.tsx`, `components/ThemeSwitch.tsx` and `lib/theme.ts`.
+  The breadcrumb and the "Your details" pop-up are also in `Header.tsx`. Move them
+  if the campus should keep them.
+- **Set `--header`** to the height of whatever the campus shows above a page, or
+  leave it out if there is nothing. The coding page fills the rest of the screen.
+- **The theme is shared already.** Both sites read `data-theme` on `<html>` and
+  store the choice as `sot-theme`.
+- Student names come from `components/NameForm.tsx` and are kept in
+  `localStorage`. The campus knows the signed-in student, so it can call
+  `updateProgress` from `lib/progress.ts` with that name instead of asking.
 
 ## Change a task
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, LoaderCircle, Lock, Monitor, Play, RotateCcw, Send, Square } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -21,16 +22,17 @@ import {
 } from "@/lib/progress";
 import { getPythonRuntime, STEP_TIMEOUT_MS, type RuntimeState } from "@/lib/python-runtime";
 import type { RunKind, SourceFile, StarterFile, TaskDefinition } from "@/lib/types";
-import { TaskNavigation, type NavigationItem } from "./TaskNavigation";
-import { AchievementDialog, type Celebration } from "./AchievementDialog";
-import { Arrow } from "./Arrow";
-import { TestResults, type Outcome } from "./TestResults";
 import { localDay } from "@/lib/share";
+import { AchievementDialog, type Celebration } from "./AchievementDialog";
+import { Notice } from "./Notice";
+import { TaskNavigation, type NavigationItem } from "./TaskNavigation";
+import { TestResults, type Outcome } from "./TestResults";
+import { CARD, LINK, PRIMARY, SECONDARY } from "./ui";
 import { useProgress } from "./use-progress";
 
 const PythonEditor = dynamic(() => import("./PythonEditor"), {
   ssr: false,
-  loading: () => <p className="p-5 text-sm text-night-muted">Loading the editor…</p>,
+  loading: () => <p className="p-4 text-[13px] text-white/50">Loading the editor…</p>,
 });
 
 type WorkspaceTask = Pick<TaskDefinition, "id" | "title" | "mode" | "files" | "buildsOn" | "groups">;
@@ -77,15 +79,16 @@ export function Workspace({
   const locked = progress !== null && !isUnlocked(progress, task.id);
 
   return (
-    <main className="flex flex-col lg:h-[calc(100dvh-var(--nav-h))]">
+    <main className="flex flex-col gap-3 px-4 pb-4 lg:h-[calc(100dvh-var(--header,0px))] lg:min-h-[32rem]">
       <TaskNavigation items={navigation} current={task.id} progress={progress} />
       {locked ? (
-        <LockedTask task={task} next={currentTask(progress) ?? 1} />
+        <LockedTask id={task.id} next={currentTask(progress) ?? 1} />
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="min-w-0 bg-white lg:overflow-y-auto">
+        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className={`${CARD} premium-scroll min-w-0 p-5 lg:overflow-y-auto`}>
             {wide === false && (
-              <p className="bg-ink px-5 py-4 text-sm text-white">
+              <p className="mb-5 flex gap-2 rounded-xl bg-warning-tint px-3 py-2.5 text-[13px]">
+                <Monitor aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 This screen is too narrow for writing code. You can read the task here, then open this site on a laptop
                 or desktop to complete it. Progress does not move between devices.
               </p>
@@ -95,7 +98,7 @@ export function Workspace({
           {wide && progress ? (
             <CodingPane task={task} progress={progress} />
           ) : (
-            <div className="hidden bg-night md:block md:min-h-[44rem] lg:min-h-0" />
+            <div className="hidden rounded-xl border border-border bg-[#0f1117] md:block md:min-h-[44rem] lg:min-h-0" />
           )}
         </div>
       )}
@@ -103,18 +106,19 @@ export function Workspace({
   );
 }
 
-function LockedTask({ task, next }: { task: WorkspaceTask; next: TaskDefinition["id"] }) {
+function LockedTask({ id, next }: { id: TaskDefinition["id"]; next: TaskDefinition["id"] }) {
   return (
-    <div className="hero-lines flex-1 px-5 py-20 text-center">
-      <h1 className="title-page">
-        Task {task.id} is <span className="text-accent">not open yet</span>
-      </h1>
-      <p className="mt-4 text-lg text-body">Tasks build on each other. Complete Task {next} first.</p>
-      <Link href={taskPath(next)} className="group btn btn-primary btn-large mt-8">
+    <Notice
+      icon={Lock}
+      eyebrow={`Task ${id}`}
+      title={`Task ${id} is not open yet`}
+      text={`Tasks build on each other. Complete Task ${next} first.`}
+    >
+      <Link href={taskPath(next)} className={PRIMARY}>
         Go to Task {next}
-        <Arrow />
+        <ArrowRight aria-hidden className="h-4 w-4" />
       </Link>
-    </div>
+    </Notice>
   );
 }
 
@@ -133,7 +137,7 @@ function CodingPane({ task, progress }: { task: WorkspaceTask; progress: Progres
   const [confirmRestore, setConfirmRestore] = useState(false);
   /** Live text. Kept out of state so typing does not re-render the page. */
   const code = useRef(files);
-  const results = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLElement>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -247,86 +251,77 @@ function CodingPane({ task, progress }: { task: WorkspaceTask; progress: Progres
   const ready = runtime.status === "ready";
 
   return (
-    <div className="flex min-h-[44rem] min-w-0 flex-col bg-white lg:min-h-0">
-      <div className="flex min-h-11 items-stretch justify-between gap-4 bg-night-raised pr-5 text-sm text-night-muted">
-        <div role="group" aria-label="Files" className="flex overflow-x-auto">
+    <div className="flex min-h-[44rem] min-w-0 flex-col gap-3 lg:min-h-0">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-[#0f1117] shadow-inner focus-within:border-brand focus-within:ring-2 focus-within:ring-brand-ring">
+        <div
+          role="group"
+          aria-label="Files"
+          className="flex shrink-0 overflow-x-auto border-b border-white/10 bg-white/[0.03] font-mono text-[12px]"
+        >
           {files.map(({ name }) => (
             <button
               key={name}
               type="button"
               aria-pressed={files.length > 1 ? name === active : undefined}
               disabled={files.length === 1}
-              className={`px-5 font-mono text-[0.8125rem] transition-colors focus-visible:-outline-offset-4 focus-visible:outline-white ${
-                name === active ? "bg-night font-semibold text-white" : "hover:text-white"
-              } ${files.length > 1 && name === active ? "shadow-[inset_0_2px_0_var(--color-accent)]" : ""}`}
+              className={`rounded-none px-4 py-2 transition-colors -outline-offset-2 ${
+                name === active ? "font-semibold text-white" : "text-white/50 hover:text-white"
+              } ${files.length > 1 && name === active ? "bg-[#0f1117] shadow-[inset_0_2px_0_var(--color-brand)]" : ""}`}
               onClick={() => setActive(name)}
             >
               {name}
             </button>
           ))}
         </div>
-        {confirmRestore ? (
-          <span className="flex shrink-0 items-center gap-3">
-            Replace all your code for this task?
-            <button type="button" className="font-medium text-white underline underline-offset-4 focus-visible:outline-white" onClick={restore}>
-              Replace
-            </button>
-            <button
-              type="button"
-              className="font-medium text-white underline underline-offset-4 focus-visible:outline-white"
-              onClick={() => setConfirmRestore(false)}
-            >
-              Keep
-            </button>
-          </span>
-        ) : (
-          <button
-            type="button"
-            className="shrink-0 transition-colors hover:text-white focus-visible:outline-white"
-            onClick={() => setConfirmRestore(true)}
-            disabled={running}
-          >
-            Restore starter code
-          </button>
-        )}
+        <div className="min-h-0 flex-1">
+          <PythonEditor
+            key={revision}
+            files={files}
+            active={active}
+            onChange={change}
+            onRun={() => void execute("run")}
+          />
+        </div>
       </div>
 
-      <div className="min-h-0 flex-[3] overflow-hidden bg-night">
-        <PythonEditor
-          key={revision}
-          files={files}
-          active={active}
-          onChange={change}
-          onRun={() => void execute("run")}
-        />
-      </div>
-
-      <div className="flex min-h-18 flex-wrap items-center gap-3 border-b border-line px-5 py-3 lg:px-6">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         {running ? (
-          <button type="button" className="btn btn-secondary" onClick={() => getPythonRuntime().cancel()}>
+          <button type="button" className={SECONDARY} onClick={() => getPythonRuntime().cancel()}>
+            <Square aria-hidden className="h-3.5 w-3.5 fill-current" />
             Cancel
           </button>
         ) : (
           <>
-            <button type="button" className="btn btn-secondary" disabled={!ready} onClick={() => void execute("run")}>
+            <button type="button" className={SECONDARY} disabled={!ready} onClick={() => void execute("run")}>
+              <Play aria-hidden className="h-4 w-4 fill-current" />
               Run Code
             </button>
-            <button
-              type="button"
-              className={`btn ${success ? "btn-secondary" : "btn-primary"}`}
-              disabled={!ready}
-              onClick={() => void execute("submit")}
-            >
+            <button type="button" className={PRIMARY} disabled={!ready} onClick={() => void execute("submit")}>
+              <Send aria-hidden className="h-4 w-4" />
               Submit Solution
             </button>
+            {confirmRestore ? (
+              <span className="flex flex-wrap items-center gap-2 pl-2 text-[13px]">
+                Replace all your code for this task?
+                <button type="button" className={SMALL} onClick={restore}>
+                  Replace
+                </button>
+                <button type="button" className={SMALL} onClick={() => setConfirmRestore(false)}>
+                  Keep
+                </button>
+              </span>
+            ) : (
+              <button type="button" className={SMALL} onClick={() => setConfirmRestore(true)}>
+                <RotateCcw aria-hidden className="h-4 w-4" />
+                Start over
+              </button>
+            )}
           </>
         )}
-        <RuntimeNotice state={runtime} />
+        {!confirmRestore && <RuntimeNotice state={runtime} />}
       </div>
 
-      <div ref={results} className="min-h-0 flex-[2] overflow-y-auto">
-        <TestResults outcome={outcome} success={success} onShare={() => setPopup("again")} />
-      </div>
+      <TestResults ref={results} outcome={outcome} success={success} onShare={() => setPopup("again")} />
       {success && popup !== "closed" && (
         <AchievementDialog celebration={success} isNew={popup === "new"} onClose={() => setPopup("closed")} />
       )}
@@ -334,16 +329,15 @@ function CodingPane({ task, progress }: { task: WorkspaceTask; progress: Progres
   );
 }
 
+const SMALL =
+  "inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2.5 text-[13px] font-bold text-text-muted transition hover:bg-surface-hover hover:text-text";
+
 function RuntimeNotice({ state }: { state: RuntimeState }) {
   if (state.status === "failed") {
     return (
-      <p role="alert" className="flex-1 text-sm">
+      <p role="alert" className="flex-1 pl-2 text-[13px]">
         Python could not load. {state.error}{" "}
-        <button
-          type="button"
-          className="link"
-          onClick={() => getPythonRuntime().start()}
-        >
+        <button type="button" className={LINK} onClick={() => getPythonRuntime().start()}>
           Retry
         </button>
       </p>
@@ -351,8 +345,15 @@ function RuntimeNotice({ state }: { state: RuntimeState }) {
   }
   const loading = state.status === "loading" || state.status === "idle";
   return (
-    <p role="status" className="flex-1 text-sm text-muted">
-      {loading && "Loading Python. The first time can take a minute."}
+    <p role="status" className="ml-auto flex items-center gap-2 text-[11.5px] text-text-subtle">
+      {loading ? (
+        <>
+          <LoaderCircle aria-hidden className="h-4 w-4 animate-spin" />
+          Loading Python. The first time can take a minute.
+        </>
+      ) : (
+        "⌘/Ctrl + Enter runs"
+      )}
     </p>
   );
 }

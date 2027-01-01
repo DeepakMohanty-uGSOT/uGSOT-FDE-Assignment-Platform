@@ -1,29 +1,70 @@
+import {
+  Award,
+  BookOpen,
+  Check,
+  ChevronDown,
+  CircleQuestionMark,
+  ClipboardCheck,
+  CodeXml,
+  Database,
+  Lightbulb,
+  ListChecks,
+  LogIn,
+  LogOut,
+  MessageSquareQuote,
+  SquareTerminal,
+  type LucideIcon,
+} from "lucide-react";
+import { achievements } from "@/content/achievements";
 import { sampleTasksPython, taskFields } from "@/content/task-data";
 import type { ContractEntry, TaskDefinition } from "@/lib/types";
 import { Checkpoint } from "./Checkpoint";
 import { RichText } from "./RichText";
-
-function Heading({ children }: { children: React.ReactNode }) {
-  return <h2 className="title-card mt-10 text-ink">{children}</h2>;
-}
+import { SectionTitle } from "./SectionTitle";
+import { CODE_BLOCK } from "./ui";
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="mt-2.5 list-disc space-y-1.5 pl-5 marker:text-accent">
+    <ul className="space-y-1.5">
       {items.map((item) => (
-        <li key={item}>
-          <RichText>{item}</RichText>
+        <li key={item} className="flex gap-2">
+          <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-success" />
+          <span className="min-w-0">
+            <RichText>{item}</RichText>
+          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-function More({ title, children }: { title: string; children: React.ReactNode }) {
+const Code = ({ children }: { children: string }) => (
+  <pre className={CODE_BLOCK} tabIndex={0}>
+    {children}
+  </pre>
+);
+
+function Part({ icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
-    <details className="border-b border-line">
-      <summary className="py-3.5 font-semibold transition-colors hover:text-accent">{title}</summary>
-      <div className="pb-5">{children}</div>
+    <section>
+      <SectionTitle icon={icon}>{title}</SectionTitle>
+      <div className="mt-2 space-y-2.5">{children}</div>
+    </section>
+  );
+}
+
+function More({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: React.ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer rounded-none list-none items-center gap-2.5 px-4 py-3 text-[13.5px] font-bold transition hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
+        <Icon aria-hidden className="h-[18px] w-[18px] shrink-0 text-brand" />
+        <span className="min-w-0 flex-1">{title}</span>
+        <ChevronDown
+          aria-hidden
+          className="h-5 w-5 shrink-0 text-text-subtle transition-transform duration-300 group-open:rotate-180"
+        />
+      </summary>
+      <div className="space-y-4 px-4 pt-1 pb-5 text-[13.5px]">{children}</div>
     </details>
   );
 }
@@ -36,14 +77,14 @@ function Contract({ entry }: { entry: ContractEntry }) {
     ["Errors", entry.errors],
   ].filter(([, text]) => text !== "None." && text !== "Nothing.");
   return (
-    <div className="overflow-hidden rounded-sm border border-line">
-      <h3 className="border-b border-line bg-panel px-4 py-2.5 font-mono text-[0.8125rem] font-semibold break-words">
+    <div className="overflow-hidden rounded-xl border border-border">
+      <h3 className="border-b border-border bg-surface-hover px-3 py-2.5 font-mono text-[12.5px] font-bold wrap-anywhere">
         {entry.signature}
       </h3>
-      <dl className="space-y-2 px-4 py-3.5">
+      <dl className="space-y-1.5 px-3 py-3 text-[13.5px]">
         {rows.map(([label, text]) => (
-          <div key={label} className="grid grid-cols-[4.5rem_1fr] gap-2">
-            <dt className="font-medium text-muted">{label}</dt>
+          <div key={label} className="grid grid-cols-[4rem_minmax(0,1fr)] gap-2">
+            <dt className="font-semibold text-text-subtle">{label}</dt>
             <dd>
               <RichText>{text}</RichText>
             </dd>
@@ -57,98 +98,101 @@ function Contract({ entry }: { entry: ContractEntry }) {
 /** Static task description. Rendered on the server, so it costs no JavaScript. */
 export function RequirementPanel({ task }: { task: TaskDefinition }) {
   return (
-    <article className="px-(--side) py-8 text-[0.9375rem] text-ink-soft">
-      <p className="text-[0.8125rem] font-semibold tracking-[0.08em] text-accent uppercase">
-        Task {task.id}, {task.marks} marks
-      </p>
-      <h1 className="title-section mt-2 text-ink xl:text-[1.625rem]">{task.title}</h1>
+    <article className="space-y-6 text-[14px] leading-relaxed">
+      <div>
+        <p className="flex flex-wrap items-center gap-2 text-[11.5px] font-semibold text-text-subtle">
+          <span className="rounded-full bg-brand-tint px-2 py-0.5 text-[11px] font-bold text-brand">Task {task.id}</span>
+          <span className="inline-flex items-center gap-1">
+            <Award aria-hidden className="h-3.5 w-3.5" />
+            {task.marks} marks
+          </span>
+          <span>· {achievements.find(({ task: id }) => id === task.id)!.badge} badge</span>
+        </p>
+        <h1 className="mt-2 text-[21px] leading-tight font-extrabold">{task.title}</h1>
+      </div>
 
-      <section className="mt-6 rounded-sm bg-pink p-5">
-        <h2 className="title-card text-ink">What the customer needs</h2>
-        <p className="mt-2">{task.customerRequirement}</p>
+      <section className="rounded-xl border-l-4 border-brand bg-brand-tint/50 p-3 dark:bg-surface-sunken/50">
+        <h2 className="mb-1 flex items-center gap-1.5 text-[12px] font-bold tracking-wide text-brand uppercase">
+          <MessageSquareQuote aria-hidden className="h-4 w-4" />
+          What the customer needs
+        </h2>
+        <p className="text-[13.5px]">{task.customerRequirement}</p>
       </section>
 
-      <Heading>Your job</Heading>
-      {task.problem.map((paragraph) => (
-        <p key={paragraph} className="mt-2">
-          <RichText>{paragraph}</RichText>
-        </p>
-      ))}
+      <Part icon={ListChecks} title="Your job">
+        {task.problem.map((paragraph) => (
+          <p key={paragraph}>
+            <RichText>{paragraph}</RichText>
+          </p>
+        ))}
+      </Part>
 
-      <Heading>What to write</Heading>
-      <p className="mt-2 text-muted">Keep these names exactly as they are.</p>
-      <div className="mt-4 space-y-4">
+      <Part icon={CodeXml} title="What to write">
+        <p className="text-text-muted">Keep these names exactly as they are.</p>
         {task.contract.map((entry) => (
           <Contract key={entry.name} entry={entry} />
         ))}
-      </div>
+      </Part>
 
-      <Heading>Input rules</Heading>
-      <List items={task.inputRules} />
+      <Part icon={LogIn} title="Input rules">
+        <List items={task.inputRules} />
+      </Part>
 
-      <Heading>Output rules</Heading>
-      <List items={task.outputRules} />
+      <Part icon={LogOut} title="Output rules">
+        <List items={task.outputRules} />
+      </Part>
 
-      <Heading>Examples</Heading>
-      {task.examples.map((example) => (
-        <figure key={example.title} className="mt-3">
-          <figcaption className="font-medium">{example.title}</figcaption>
-          <pre className="code-block mt-1.5" tabIndex={0}>
-            {example.code}
-          </pre>
-        </figure>
-      ))}
+      <Part icon={SquareTerminal} title="Examples">
+        {task.examples.map((example) => (
+          <figure key={example.title}>
+            <figcaption className="mb-1.5 font-semibold">{example.title}</figcaption>
+            <Code>{example.code}</Code>
+          </figure>
+        ))}
+      </Part>
 
-      <div className="mt-8 border-t border-line">
-        <More title="Need help? See small examples">
-          <div className="space-y-4">
-            {task.hints.map((hint) => (
-              <div key={hint.text}>
-                <p>{hint.text}</p>
-                {hint.code && (
-                  <pre className="code-block mt-1.5" tabIndex={0}>
-                    {hint.code}
-                  </pre>
-                )}
-              </div>
-            ))}
-          </div>
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+        <More icon={Lightbulb} title="Need help? See small examples">
+          {task.hints.map((hint) => (
+            <div key={hint.text} className="space-y-1.5">
+              <p>{hint.text}</p>
+              {hint.code && <Code>{hint.code}</Code>}
+            </div>
+          ))}
         </More>
-        <More title="Task data and sample list">
+        <More icon={Database} title="Task data and sample list">
           <dl className="space-y-1.5">
             {taskFields.map((field) => (
-              <div key={field.name} className="grid grid-cols-[6.5rem_2rem_1fr] gap-2">
-                <dt className="font-mono text-[0.8125rem] leading-6">{field.name}</dt>
-                <dd className="font-mono text-[0.8125rem] leading-6 text-muted">{field.type}</dd>
+              <div key={field.name} className="grid grid-cols-[6rem_2rem_minmax(0,1fr)] items-baseline gap-2">
+                <dt className="font-mono text-[12.5px]">{field.name}</dt>
+                <dd className="font-mono text-[12.5px] text-text-subtle">{field.type}</dd>
                 <dd>{field.rule}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4">Paste this into the editor to try your functions.</p>
-          <pre className="code-block mt-1.5" tabIndex={0}>
-            {sampleTasksPython}
-          </pre>
+          <div className="space-y-1.5">
+            <p>Paste this into the editor to try your functions.</p>
+            <Code>{sampleTasksPython}</Code>
+          </div>
         </More>
-        <More title="What is checked">
+        <More icon={ClipboardCheck} title="What is checked">
           <List items={task.acceptance} />
           {task.groups.length > 1 && (
-            <p className="mt-3">
-              Marks: {task.groups.map((group) => `${group.title.toLowerCase()} ${group.marks}`).join(", ")}.
-            </p>
+            <p>Marks: {task.groups.map((group) => `${group.title.toLowerCase()} ${group.marks}`).join(", ")}.</p>
           )}
         </More>
-        <More title="Python you will use">
+        <More icon={BookOpen} title="Python you will use">
           <dl className="space-y-2">
             {task.concepts.map((concept) => (
               <div key={concept.area}>
-                <dt className="font-medium">{concept.area}</dt>
-                <dd className="text-muted">{concept.items}</dd>
+                <dt className="font-semibold">{concept.area}</dt>
+                <dd className="text-text-muted">{concept.items}</dd>
               </div>
             ))}
           </dl>
-          {task.conceptsNotRequired && <p className="mt-3">{task.conceptsNotRequired}</p>}
+          {task.conceptsNotRequired && <p>{task.conceptsNotRequired}</p>}
         </More>
-        <More title="Quick concept check (no marks)">
+        <More icon={CircleQuestionMark} title="Quick concept check (no marks)">
           <Checkpoint taskId={task.id} questions={task.checkpoint} />
         </More>
       </div>

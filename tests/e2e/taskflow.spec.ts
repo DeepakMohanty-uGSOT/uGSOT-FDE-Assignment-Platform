@@ -18,14 +18,15 @@ test("the home page lists modules and opens only Python Fundamentals", async ({ 
   await expect(page.getByText("Python Advanced: Coming soon")).toBeVisible();
   await expect(page.getByText("Coming soon")).toHaveCount(5);
   await expect(page.getByText("TaskFlow")).toHaveCount(0);
-  await expect(page.getByRole("main").getByRole("link")).toHaveCount(1);
-  // The official logo is in the header and in the footer.
-  for (const area of ["banner", "contentinfo"] as const) {
-    const logo = page.getByRole(area).getByRole("img", { name: "upGrad School of Technology" });
-    await logo.scrollIntoViewIfNeeded();
-    await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  }
-  await page.getByRole("link", { name: "Open Python Fundamentals" }).click();
+  // Every link on the page leads to the one open module.
+  const links = page.getByRole("main").getByRole("link");
+  expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")))).toEqual([
+    "/python-fundamentals",
+    "/python-fundamentals",
+  ]);
+  const logo = page.getByRole("banner").getByRole("img", { name: "upGrad School of Technology" });
+  await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("link", { name: "Open module: Python Fundamentals" }).click();
   await expect(page).toHaveURL("/python-fundamentals");
   await expect(page.getByRole("heading", { name: "TaskFlow" })).toBeVisible();
   await page.getByRole("link", { name: "FDE Assignments" }).click();
@@ -357,7 +358,7 @@ test("code, name and progress survive a reload, and reset asks first", async ({ 
   await expect(page.locator(".cm-content")).toContainText("my unfinished idea");
   await expect(page.getByRole("link", { name: "Task records (complete)" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Restore starter code" }).click();
+  await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Replace" }).click();
   await expect(page.locator(".cm-content")).toContainText("def create_task");
 
@@ -391,7 +392,33 @@ test("narrow screens can read but are told to use a laptop", async ({ page }) =>
   await page.goto(workspace(1));
   await expect(page.getByText("too narrow for writing code")).toBeVisible();
   await expect(page.locator(".cm-editor")).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const path of [workspace(1), "/", "/python-fundamentals", "/python-fundamentals/assignment"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390);
+  }
+});
+
+test("the page follows the computer's theme until the student chooses one", async ({ page }) => {
+  const theme = () => page.evaluate(() => [document.documentElement.dataset.theme, getComputedStyle(document.body).backgroundColor]);
+  const [light, dark] = [
+    ["light", "rgb(245, 246, 248)"],
+    ["dark", "rgb(23, 24, 27)"],
+  ];
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect.poll(theme).toEqual(dark);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.reload();
+  await expect.poll(theme).toEqual(light);
+
+  // The choice is kept, and it is stored under the name that campus.ugsot.com reads.
+  await page.getByRole("button", { name: "Dark theme" }).click();
+  await expect.poll(theme).toEqual(dark);
+  expect(await page.evaluate(() => localStorage.getItem("sot-theme"))).toBe("dark");
+  await page.goto("/python-fundamentals");
+  await expect.poll(theme).toEqual(dark);
+  await page.getByRole("button", { name: "Light theme" }).click();
+  await expect.poll(theme).toEqual(light);
 });
 
 test("the completion page stays closed until every task passes", async ({ page }) => {

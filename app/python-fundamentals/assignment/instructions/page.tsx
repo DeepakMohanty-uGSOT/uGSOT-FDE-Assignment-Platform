@@ -1,7 +1,10 @@
+import { Check, ListOrdered, Lock, PencilLine, Info } from "lucide-react";
 import type { Metadata } from "next";
 import { Footer } from "@/components/Footer";
-import { Label } from "@/components/Label";
+import { Intro } from "@/components/Intro";
+import { SectionTitle } from "@/components/SectionTitle";
 import { StartLink } from "@/components/StartLink";
+import { CARD } from "@/components/ui";
 import { assignment } from "@/content/assignment";
 
 export const metadata: Metadata = { title: "Instructions" };
@@ -26,69 +29,69 @@ const steps = [
   ],
 ];
 
-const notes = "text-body";
+const goodToKnow = [
+  "Use print() to look at a value. In Tasks 1 to 3, input() is not available, so call your functions with fixed values.",
+  "Your code and progress are saved in this browser only.",
+  "Python runs on your own computer. The first load can take a minute on a slow connection.",
+  "This is practice, not an exam. The checks are part of the page, so they are not secret.",
+];
 
 export default function InstructionsPage() {
   return (
     <>
-      <main>
-        <section className="hero-lines grid items-end gap-x-16 gap-y-4 px-(--side) pt-12 pb-8 lg:grid-cols-[7fr_5fr] lg:pt-14">
-          <div>
-            <Label>{assignment.title}</Label>
-            <h1 className="title-hero mt-5">
-              How it <span className="text-accent">works</span>
-            </h1>
-          </div>
-          <p className="text-lg text-[#3f3f46] lg:pb-2 lg:text-xl">Every task follows the same five steps.</p>
-        </section>
+      <main className="space-y-4 px-4 pb-6">
+        <Intro eyebrow={assignment.title} title="How it works" footer={<StartLink from="instructions" />}>
+          Every task follows the same five steps.
+        </Intro>
 
-        <div className="grid gap-x-16 gap-y-12 px-(--side) pt-4 lg:grid-cols-[7fr_5fr]">
-          <ol className="border-t border-line">
-            {steps.map(([title, text], index) => (
-              <li key={title} className="flex gap-6 border-b border-line py-6">
-                <span aria-hidden className="w-7 shrink-0 pt-0.5 font-semibold text-accent tabular-nums">
-                  0{index + 1}
-                </span>
-                <div>
-                  <h2 className="title-card">{title}</h2>
-                  <p className="mt-1.5 text-body">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <section className={`${CARD} p-5`}>
+            <SectionTitle icon={ListOrdered}>The five steps</SectionTitle>
+            <ol className="mt-3 space-y-2.5">
+              {steps.map(([title, text], index) => (
+                <li key={title} className="flex gap-3 rounded-xl border border-border bg-canvas p-4">
+                  <span
+                    aria-hidden
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-tint text-[12px] font-extrabold text-brand tabular-nums"
+                  >
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3 className="text-[14px] font-bold">{title}</h3>
+                    <p className="mt-0.5 text-[13.5px] leading-relaxed text-text-muted">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-          <div className="space-y-8 self-start rounded-sm border border-line bg-panel p-6 sm:p-8">
+          <div className={`${CARD} space-y-6 p-5 text-[13.5px] leading-relaxed`}>
             <section>
-              <h2 className="title-card">What must stay the same</h2>
-              <p className={`mt-2 ${notes}`}>
+              <SectionTitle icon={Lock}>What must stay the same</SectionTitle>
+              <p className="mt-2">
                 Keep every function name, class name and parameter exactly as given, and return exactly what the task
                 describes. The checks call your code by those names.
               </p>
             </section>
             <section>
-              <h2 className="title-card">What is up to you</h2>
-              <p className={`mt-2 ${notes}`}>
+              <SectionTitle icon={PencilLine}>What is up to you</SectionTitle>
+              <p className="mt-2">
                 Everything inside. A for loop, a comprehension or a helper function are all fine. Your code is judged by
                 what it does, never by how it is written.
               </p>
             </section>
             <section>
-              <h2 className="title-card">Good to know</h2>
-              <ul className={`mt-2 list-disc space-y-2 pl-5 marker:text-accent ${notes}`}>
-                <li>
-                  Use print() to look at a value. In Tasks 1 to 3, input() is not available, so call your functions with
-                  fixed values.
-                </li>
-                <li>Your code and progress are saved in this browser only.</li>
-                <li>Python runs on your own computer. The first load can take a minute on a slow connection.</li>
-                <li>This is practice, not an exam. The checks are part of the page, so they are not secret.</li>
+              <SectionTitle icon={Info}>Good to know</SectionTitle>
+              <ul className="mt-2 space-y-1.5">
+                {goodToKnow.map((text) => (
+                  <li key={text} className="flex gap-2">
+                    <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                    {text}
+                  </li>
+                ))}
               </ul>
             </section>
           </div>
-        </div>
-
-        <div className="px-(--side) pt-10 pb-20">
-          <StartLink from="instructions" />
         </div>
       </main>
       <Footer />

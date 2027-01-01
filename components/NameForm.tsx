@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { cleanName, NAME_MAX_LENGTH, updateProgress } from "@/lib/progress";
+import { PRIMARY, SECONDARY } from "./ui";
 
 /** Asks for the display name. Used before starting and when editing. */
 export function NameForm({
@@ -34,37 +35,39 @@ export function NameForm({
         onSaved?.();
       }}
     >
-      <label htmlFor={id} className="font-semibold">
-        Student name
-      </label>
-      <input
-        id={id}
-        name="name"
-        className="field mt-2"
-        autoComplete="name"
-        defaultValue={initial}
-        maxLength={NAME_MAX_LENGTH}
-        required
-        aria-invalid={error}
-        aria-describedby={`${id}-error ${id}-note`}
-        onChange={() => setError(false)}
-      />
-      <p id={`${id}-error`} role="alert" className="min-h-7 pt-1.5 text-sm text-bad">
-        {error && "Enter your name to continue."}
-      </p>
-      <p id={`${id}-note`} className="text-sm text-muted">
-        Shown on your badges and certificate, where English letters look best. Your name and progress stay in this
-        browser unless you share a badge.
-      </p>
-      <div className="mt-6 flex gap-3">
-        <button type="submit" className="btn btn-primary">
-          {action}
-        </button>
+      <div className="px-5 pt-4 pb-5">
+        <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-text-muted">
+          Student name
+        </label>
+        <input
+          id={id}
+          name="name"
+          className="w-full rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm text-text outline-none focus:border-brand focus:ring-2 focus:ring-ring"
+          autoComplete="name"
+          defaultValue={initial}
+          maxLength={NAME_MAX_LENGTH}
+          required
+          aria-invalid={error}
+          aria-describedby={`${id}-error ${id}-note`}
+          onChange={() => setError(false)}
+        />
+        <p id={`${id}-error`} role="alert" className="min-h-6 pt-1 text-[12px] font-semibold text-danger">
+          {error && "Enter your name to continue."}
+        </p>
+        <p id={`${id}-note`} className="text-[12.5px] leading-relaxed text-text-muted">
+          Shown on your badges and certificate, where English letters look best. Your name and progress stay in this
+          browser unless you share a badge.
+        </p>
+      </div>
+      <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">
         {onCancel && (
-          <button type="button" className="btn btn-plain" onClick={onCancel}>
+          <button type="button" className={SECONDARY} onClick={onCancel}>
             Cancel
           </button>
         )}
+        <button type="submit" className={PRIMARY}>
+          {action}
+        </button>
       </div>
     </form>
   );

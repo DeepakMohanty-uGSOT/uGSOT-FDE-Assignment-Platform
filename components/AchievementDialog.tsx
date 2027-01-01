@@ -1,15 +1,17 @@
 "use client";
 
-import Image from "next/image";
+import { ArrowRight, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { achievements, pictureKind, type Achievement } from "@/content/achievements";
 import { IMAGE_SIZE, imagePath, type ShareDetails } from "@/lib/share";
-import logo from "@/public/brand/logo.webp";
-import { Arrow } from "./Arrow";
 import { Badge } from "./Badge";
+import { Logo } from "./Logo";
+import { CloseButton } from "./Modal";
 import { PartyPoppers } from "./PartyPoppers";
+import { SectionTitle } from "./SectionTitle";
 import { ShareButtons } from "./ShareButtons";
+import { PRIMARY } from "./ui";
 
 export interface Celebration {
   achievement: Achievement;
@@ -45,71 +47,71 @@ export function AchievementDialog({ celebration, isNew = false, onClose }: Props
       ref={dialog}
       aria-labelledby="achievement-title"
       onClose={onClose}
-      className="max-h-none w-[min(56rem,calc(100vw-1.5rem))] max-w-none overflow-visible bg-transparent text-ink"
+      className="m-auto w-[min(54rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-border bg-surface text-text shadow-overlay open:flex open:max-h-[calc(100dvh-2rem)] open:flex-col"
     >
-      <div className="flex items-end justify-between">
-        <p className="rounded-tl-sm bg-white pt-2 pr-10 pl-5 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_100%,0_100%)] sm:pl-7">
-          <Image src={logo} alt="upGrad School of Technology" sizes="140px" loading="eager" className="h-9 w-auto" />
-        </p>
-        <button
-          type="button"
-          aria-label="Close"
-          className="mb-2 grid size-10 place-items-center rounded-sm bg-white transition-colors hover:bg-accent hover:text-white focus-visible:outline-white"
-          onClick={() => dialog.current?.close()}
-        >
-          <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
-            <path d="M3 3l10 10M13 3 3 13" />
-          </svg>
-        </button>
+      <div className="flex shrink-0 items-center justify-between border-b border-border py-2 pr-3 pl-4">
+        <Logo />
+        <CloseButton onClick={() => dialog.current?.close()} />
       </div>
 
-      <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-sm rounded-tl-none bg-white">
-        <div className="flex flex-col items-center gap-x-8 gap-y-5 px-5 pt-5 pb-7 text-center sm:flex-row sm:px-7 sm:text-left">
-          <div className="relative isolate grid w-full shrink-0 place-items-center self-stretch overflow-hidden rounded-sm bg-pink p-4 sm:w-56 md:w-80">
-            <div aria-hidden className="dots absolute inset-0 -z-10" />
-            <Badge id={achievement.id} size={176} className="motion-safe:animate-award" />
-            {special && (
-              <ul aria-label="Your other badges" className="absolute inset-4 grid grid-cols-2 content-between sm:max-md:hidden">
-                {achievements
-                  .filter(({ task }) => task)
-                  .map(({ id, badge }) => (
-                    <li key={id} title={badge} className="even:justify-self-end">
-                      <Badge id={id} size={56} />
-                      <span className="sr-only">{badge}</span>
-                    </li>
-                  ))}
-              </ul>
-            )}
-          </div>
-          <div className="min-w-0">
-            <h2 ref={title} id="achievement-title" tabIndex={-1} className="title-dialog outline-none">
-              Congratulations, <span className="text-accent">{details.name}</span>
-            </h2>
-            <p className="mt-3 text-lg font-semibold tracking-[-0.02em]">
-              {special ? `You earned the special badge: ${achievement.badge}` : `You earned the ${achievement.badge} badge`}
-            </p>
-            <p className="mt-1 text-body">{achievement.message}</p>
-            {next && (
-              <Link href={next.href} className="group btn btn-primary mt-5">
-                {next.label}
-                <Arrow />
-              </Link>
-            )}
-          </div>
+      <div className="premium-scroll grid min-h-0 overflow-y-auto md:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="relative flex flex-col items-center justify-center overflow-hidden px-5 py-6 text-center">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-0 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-brand/10 blur-2xl"
+          />
+          <p className="relative text-[11px] font-bold tracking-[0.22em] text-brand uppercase">
+            {special ? "Special badge" : isNew ? "New badge" : "Your badge"}
+          </p>
+          <Badge
+            id={achievement.id}
+            size={special ? 132 : 148}
+            className="relative mt-4 motion-safe:animate-[badge-pop_520ms_cubic-bezier(.2,1.4,.4,1)_both]"
+          />
+          <h2
+            ref={title}
+            id="achievement-title"
+            tabIndex={-1}
+            className="relative mt-4 text-xl leading-tight font-bold tracking-tight wrap-anywhere outline-none"
+          >
+            Congratulations, {details.name}
+          </h2>
+          <p className="relative mt-2 text-sm font-semibold">
+            {special ? `You earned the special badge: ${achievement.badge}` : `You earned the ${achievement.badge} badge`}
+          </p>
+          <p className="relative mt-1 max-w-[42ch] text-[13px] leading-relaxed text-text-muted">{achievement.message}</p>
+          {special && (
+            <ul aria-label="Your other badges" className="relative mt-4 flex gap-3">
+              {achievements
+                .filter(({ task }) => task)
+                .map(({ id, badge }) => (
+                  <li key={id} title={badge}>
+                    <Badge id={id} size={48} />
+                    <span className="sr-only">{badge}</span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          {next && (
+            <Link href={next.href} className={`${PRIMARY} relative mt-5`}>
+              {next.label}
+              <ArrowRight aria-hidden className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </Link>
+          )}
         </div>
 
-        <div className="grid gap-x-8 gap-y-5 border-t border-line bg-panel px-5 py-6 sm:px-7 md:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="border-t border-border bg-surface-sunken/50 p-4 dark:bg-surface-hover/50 md:border-t-0 md:border-l">
+          <SectionTitle as="h3" icon={Share2}>
+            Share your {pictureKind(achievement)}
+          </SectionTitle>
           {/* eslint-disable-next-line @next/next/no-img-element -- already the exact size */}
           <img
             src={imagePath(achievement.id, details)}
             {...IMAGE_SIZE}
             alt={`Your picture to share: ${details.name} earned the ${achievement.badge} badge`}
-            className="h-auto w-full self-start bg-white shadow-[0_0_0_1px_rgb(5_5_5/0.08),0_18px_40px_-24px_rgb(5_5_5/0.5)]"
+            className="my-3 h-auto w-full rounded-xl border border-border bg-surface-sunken"
           />
-          <div>
-            <h3 className="title-card mb-3.5">Share your {pictureKind(achievement)}</h3>
-            <ShareButtons achievement={achievement} details={details} />
-          </div>
+          <ShareButtons achievement={achievement} details={details} />
         </div>
       </div>
 

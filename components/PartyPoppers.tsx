@@ -3,7 +3,7 @@
 import type { Options, Shape } from "canvas-confetti";
 import { useEffect, useRef, useState } from "react";
 
-const COLORS = ["#e6161f", "#b81118", "#ff6b6f", "#ffb59a", "#c9d3ea", "#9aa4b8", "#dcb35c"];
+const COLORS = ["#e31e24", "#b81118", "#ff6b6f", "#ffb59a", "#c9d3ea", "#9aa4b8", "#dcb35c"];
 const STREAMER = "M0 5C4-2 8-2 12 5s8 7 12 0v4c-4 7-8 7-12 0s-8-7-12 0z";
 const WAVE_MS = 650;
 
@@ -97,7 +97,7 @@ function Popper({ mirrored = false }: { mirrored?: boolean }) {
       <defs>
         <linearGradient id="popper-red" x1="0" x2="1">
           <stop offset="0" stopColor="#ff5a5f" />
-          <stop offset=".45" stopColor="#e6161f" />
+          <stop offset=".45" stopColor="#e31e24" />
           <stop offset="1" stopColor="#8d0c12" />
         </linearGradient>
         <clipPath id="popper-cone">

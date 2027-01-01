@@ -17,29 +17,39 @@ import { tags } from "@lezer/highlight";
 import { useEffect, useRef } from "react";
 import type { SourceFile } from "@/lib/types";
 
+/** The editor of the campus. */
 const theme = EditorView.theme(
   {
-    "&": { height: "100%", fontSize: "14px", color: "#ececec", backgroundColor: "var(--color-night)" },
-    "&.cm-focused": { outline: "none", boxShadow: "inset 0 2px 0 var(--color-accent)" },
+    "&": { height: "100%", fontSize: "13px", color: "#e6e6e6", backgroundColor: "#0f1117" },
+    "&.cm-focused": { outline: "none" },
     ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.6" },
-    ".cm-content": { padding: "12px 0", caretColor: "#ff5a5f" },
-    ".cm-cursor": { borderLeftColor: "#ff5a5f", borderLeftWidth: "2px" },
-    ".cm-gutters": { backgroundColor: "var(--color-night)", color: "#7d7d7d", border: "none" },
-    ".cm-lineNumbers .cm-gutterElement": { paddingLeft: "18px", paddingRight: "8px" },
-    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#191919" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "#4a2023 !important" },
-    "&.cm-focused .cm-matchingBracket": { backgroundColor: "#5c2a2d", color: "inherit" },
+    ".cm-content": { padding: "12px 0", caretColor: "#7dd3fc" },
+    ".cm-line": { padding: "0 12px" },
+    ".cm-cursor": { borderLeftColor: "#7dd3fc", borderLeftWidth: "2px" },
+    ".cm-gutters": {
+      backgroundColor: "#16181e",
+      color: "rgb(255 255 255 / 0.4)",
+      borderRight: "1px solid rgb(255 255 255 / 0.1)",
+    },
+    ".cm-lineNumbers .cm-gutterElement": { padding: "0 10px" },
+    ".cm-activeLine": { backgroundColor: "rgb(255 255 255 / 0.04)" },
+    ".cm-activeLineGutter": { backgroundColor: "transparent", color: "#e6e6e6" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": {
+      backgroundColor: "rgb(0 165 239 / 0.3) !important",
+    },
+    "&.cm-focused .cm-matchingBracket": { backgroundColor: "rgb(255 255 255 / 0.16)", color: "inherit" },
   },
   { dark: true },
 );
 
-/** The brand's red, and the peach and steel of its metal button edges. */
+/** The colours of Visual Studio Code's dark theme, which the campus IDE uses too. */
 const colours = HighlightStyle.define([
-  { tag: [tags.keyword, tags.operatorKeyword, tags.modifier], color: "#ff7a7e" },
-  { tag: [tags.string, tags.special(tags.string)], color: "#a9d3ac" },
-  { tag: [tags.number, tags.bool, tags.null], color: "#ffb59a" },
-  { tag: tags.comment, color: "#949494", fontStyle: "italic" },
-  { tag: [tags.function(tags.definition(tags.variableName)), tags.definition(tags.className)], color: "#c9d3ea" },
+  { tag: [tags.keyword, tags.operatorKeyword, tags.modifier, tags.bool, tags.null], color: "#569cd6" },
+  { tag: [tags.string, tags.special(tags.string)], color: "#ce9178" },
+  { tag: tags.number, color: "#b5cea8" },
+  { tag: tags.comment, color: "#7ca668" },
+  { tag: [tags.function(tags.definition(tags.variableName)), tags.function(tags.variableName)], color: "#dcdcaa" },
+  { tag: [tags.definition(tags.className), tags.className], color: "#4ec9b0" },
 ]);
 
 interface Props {

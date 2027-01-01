@@ -1,3 +1,5 @@
+import { CODE_INLINE } from "./ui";
+
 /**
  * Shows Python names and values inside sentences as code: 'Pending', None,
  * task_id, get_details(), tasks.json, and names introduced as "title: ...". Content stays plain text.
@@ -8,7 +10,7 @@ const CODE =
 export function RichText({ children }: { children: string }) {
   return children.split(CODE).map((part, index) =>
     index % 2 === 1 ? (
-      <code key={index} className="code-inline">
+      <code key={index} className={CODE_INLINE}>
         {part}
       </code>
     ) : (
